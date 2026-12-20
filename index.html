@@ -1,15 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-mode="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StreamEast endpoint test bench</title>
 <style>
   :root{
-    --bg:#0b0c0e; --fg:#e6e7ea; --muted:#8b8f98; --card:#14161a;
-    --input:#0f1114; --border:#24272e; --border-hi:#3a3f49;
-    --primary:#22c55e; --secondary:#1b1e24; --secondary-fg:#e6e7ea;
-    --success:#22c55e; --error:#ef4444; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --bg:#0b0c0e; --fg:#e6e7ea; --muted:#8b8f98; --card:#14161a; --input:#0f1114;
+    --border:#24272e; --border-hi:#3a3f49; --primary:#22c55e; --secondary:#1b1e24;
+    --success:#22c55e; --error:#ef4444; --warn:#f59e0b; --mono:ui-monospace,Menlo,monospace;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);
@@ -21,29 +20,32 @@
   .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
   .pill.ok{color:var(--success);border-color:var(--success)}
   .pill.err{color:var(--error);border-color:var(--error)}
-  .sub{color:var(--muted);font-size:11.5px;margin:6px 0 14px;max-width:70ch}
-  .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .pill.warn{color:var(--warn);border-color:var(--warn)}
+  .sub{color:var(--muted);font-size:11.5px;margin:6px 0 14px;max-width:78ch}
+  .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
   .tab,.btn{font:inherit;font-size:11.5px;padding:4px 10px;border-radius:7px;
     border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
   .tab[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#04140a;font-weight:500}
-  .btn{background:var(--secondary);color:var(--secondary-fg)}
+  .btn{background:var(--secondary);color:var(--fg)}
   .btn:hover,.tab:hover{border-color:var(--border-hi)}
-  .search{flex:1;min-width:140px;font:inherit;font-size:12px;padding:5px 9px;border-radius:7px;
+  .btn:disabled{opacity:.45;cursor:default}
+  .inp{font:inherit;font-size:12px;padding:5px 9px;border-radius:7px;
     border:1px solid var(--border);background:var(--input);color:var(--fg)}
-  .search:focus{outline:none;border-color:var(--border-hi)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px}
+  .inp:focus{outline:none;border-color:var(--border-hi)}
+  .grow{flex:1;min-width:130px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:7px}
   .card{text-align:left;font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--border);
     background:var(--card);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:3px}
   .card:hover{border-color:var(--primary)}
   .card .lg{font-size:10px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
   .card .nm{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .card .id{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-  .empty{grid-column:1/-1;padding:22px;text-align:center;color:var(--muted);font-size:12px;
+  .empty{grid-column:1/-1;padding:20px;text-align:center;color:var(--muted);font-size:12px;
     border:1px dashed var(--border);border-radius:9px}
-  .panel{border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:14px;background:var(--card)}
-  .panel[hidden]{display:none}
-  .panel-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .panel-top strong{font-size:12px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .panel{border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:12px;background:var(--card)}
+  .panel-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .panel-top strong{font-size:12px;font-weight:500;flex:1;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;min-width:100px}
   .frame{aspect-ratio:16/9;width:100%;border:1px solid var(--border);border-radius:8px;background:#000;display:block}
   .servers{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
   .srv{font:inherit;font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);
@@ -51,20 +53,19 @@
   .srv[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#04140a;font-weight:500}
   pre{margin:8px 0 0;padding:9px;border-radius:7px;background:var(--input);color:var(--fg);
     font-family:var(--mono);font-size:10.5px;white-space:pre-wrap;word-break:break-all;
-    max-height:140px;overflow:auto;border:1px solid var(--border)}
-  .log{border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-top:14px}
+    max-height:150px;overflow:auto;border:1px solid var(--border)}
+  .log{border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-top:12px}
   .log-h{display:flex;gap:8px;padding:6px 9px;background:var(--secondary);font-size:11px;
     color:var(--muted);cursor:pointer;user-select:none}
   .log-h span:first-child{flex:1}
-  .log-b{font-family:var(--mono);font-size:10.5px;padding:8px 9px;max-height:200px;overflow:auto}
+  .log-b{font-family:var(--mono);font-size:10.5px;padding:8px 9px;max-height:220px;overflow:auto}
   .log-b div{padding:1px 0;word-break:break-all}
   .log-b .t{color:var(--muted)}
   .log-b .e{color:var(--error)}
   .log-b .s{color:var(--success)}
-  details.ref{margin-top:12px;font-size:11px;color:var(--muted)}
-  details.ref summary{cursor:pointer}
-  details.ref code{font-family:var(--mono);font-size:10.5px;color:var(--fg)}
-  details.ref li{margin:4px 0;word-break:break-all}
+  .log-b .w{color:var(--warn)}
+  .note{font-size:11px;color:var(--warn);margin:0 0 12px}
+  .note[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -73,7 +74,8 @@
     <h1>StreamEast endpoint test bench</h1>
     <span class="pill" id="status">idle</span>
   </div>
-  <p class="sub">Pulls the live index from streameast.cool through a CORS proxy chain, extracts real stream IDs from each match page, and mounts the embed iframe plus the raw HLS playlist. Every request is logged.</p>
+  <p class="sub">Index fetch through a timed proxy chain, server-ID extraction from match pages, embed iframe, raw HLS probe. Everything is logged with timings and a response dump so failures are visible instead of silent.</p>
+  <p class="note" id="note" hidden>Index unavailable. Paste a stream ID below — the player, server list and HLS probe still work without it.</p>
 
   <div class="bar">
     <button class="tab" data-league="all" aria-pressed="true">All</button>
@@ -82,32 +84,30 @@
     <button class="tab" data-league="nhl" aria-pressed="false">NHL</button>
     <button class="tab" data-league="ncaa" aria-pressed="false">NCAA</button>
     <button class="tab" data-league="other" aria-pressed="false">Other</button>
-    <input class="search" id="search" placeholder="filter by team or id" autocomplete="off">
-    <button class="btn" id="reload">reload</button>
+    <input class="inp grow" id="search" placeholder="filter by team or id" autocomplete="off">
+    <button class="btn" id="reload">reload index</button>
   </div>
 
-  <div class="panel" id="panel" hidden>
+  <div class="bar">
+    <input class="inp" id="manualId" placeholder="stream id, e.g. 63031" style="width:170px" autocomplete="off">
+    <button class="btn" id="mount">mount id</button>
+    <input class="inp grow" id="manualPath" placeholder="or paste a match path: /nfl/away-home/12345" autocomplete="off">
+    <button class="btn" id="resolvePath">resolve path</button>
+  </div>
+
+  <div class="panel">
     <div class="panel-top">
-      <strong id="title">—</strong>
+      <strong id="title">no stream selected</strong>
       <button class="btn" id="copy">copy m3u8</button>
-      <button class="btn" id="close">close</button>
+      <a class="btn" id="direct" href="#" target="_blank" rel="noopener" style="text-decoration:none">open embed</a>
+      <button class="btn" id="close">clear</button>
     </div>
     <iframe class="frame" id="frame" allowfullscreen referrerpolicy="origin" title="stream player"></iframe>
     <div class="servers" id="servers"></div>
     <pre id="pre">waiting for playlist…</pre>
   </div>
 
-  <div class="grid" id="grid"><div class="empty">loading index…</div></div>
-
-  <details class="ref">
-    <summary>endpoints under test</summary>
-    <ul>
-      <li><code>GET https://streameast.cool/</code> — index, proxied</li>
-      <li><code>GET https://streameast.cool/{league}/{away}-{home}/{id}</code> — match page, proxied</li>
-      <li><code>GET https://gooz.aapmains.net/new-stream-embed/{id}?ad=111</code> — player iframe</li>
-      <li><code>GET https://chatgpt.hereisman.net/playlist/{id}/load-playlist</code> — HLS master</li>
-    </ul>
-  </details>
+  <div class="grid" id="grid"><div class="empty">idle — press reload index, or mount an id directly</div></div>
 
   <div class="log">
     <div class="log-h" id="logToggle"><span>request log</span><span id="count">0</span></div>
@@ -118,15 +118,19 @@
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
-  var statusEl=$('status'), grid=$('grid'), logEl=$('log'), countEl=$('count');
-  var panel=$('panel'), frame=$('frame'), pre=$('pre'), serversEl=$('servers'), titleEl=$('title');
+  var statusEl=$('status'), grid=$('grid'), logEl=$('log'), countEl=$('count'), note=$('note');
+  var frame=$('frame'), pre=$('pre'), serversEl=$('servers'), titleEl=$('title'), direct=$('direct');
   var league='all', query='', items=[], logCount=0, currentM3u8='';
 
-  // Swap for your own worker to get Referer injection + no rate limits.
+  var TIMEOUT = 9000;
+
+  // ordered cheapest-first; all are raw text passthroughs
   var PROXIES = [
-    function(u){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
-    function(u){ return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
-    function(u){ return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); }
+    { name:'codetabs',  make:function(u){ return 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u); } },
+    { name:'allorigins',make:function(u){ return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u); } },
+    { name:'cors.lol',  make:function(u){ return 'https://api.cors.lol/?url='+encodeURIComponent(u); } },
+    { name:'corsproxy', make:function(u){ return 'https://corsproxy.io/?url='+encodeURIComponent(u); } },
+    { name:'cors.eu.org',make:function(u){ return 'https://cors.eu.org/'+u; } }
   ];
 
   function setStatus(t, cls){ statusEl.textContent=t; statusEl.className='pill'+(cls?' '+cls:''); }
@@ -141,29 +145,39 @@
     countEl.textContent = ++logCount;
   }
 
+  function fetchTimeout(url, ms){
+    var c = new AbortController();
+    var id = setTimeout(function(){ c.abort(); }, ms);
+    return fetch(url, { cache:'no-store', signal:c.signal })
+      .finally(function(){ clearTimeout(id); });
+  }
+
   async function proxied(url, label){
     for (var i=0;i<PROXIES.length;i++){
-      log((label||'GET')+' via proxy '+(i+1)+' -> '+url);
+      var p = PROXIES[i];
+      var t0 = performance.now();
+      log((label||'GET')+' ['+p.name+'] '+url);
       try{
-        var r = await fetch(PROXIES[i](url), {cache:'no-store'});
-        if (r.ok){ log('  -> '+r.status+' ok','s'); return await r.text(); }
-        log('  -> '+r.status+' reject','e');
-      }catch(e){ log('  -> proxy '+(i+1)+' failed: '+e.message,'e'); }
+        var r = await fetchTimeout(p.make(url), TIMEOUT);
+        var ms = Math.round(performance.now()-t0);
+        if (!r.ok){ log('  <- '+r.status+' in '+ms+'ms','e'); continue; }
+        var body = await r.text();
+        log('  <- '+r.status+' · '+body.length+'b · '+ms+'ms','s');
+        if (body.length < 200) log('  <- suspiciously short','w');
+        return body;
+      }catch(e){
+        var ms2 = Math.round(performance.now()-t0);
+        log('  <- '+(e.name==='AbortError'?'timeout':'fail')+' '+ms2+'ms','e');
+      }
     }
-    throw new Error('all proxies failed');
+    throw new Error('every proxy failed');
   }
 
   var P_LEAGUE=/^\/(nfl|nba|nhl|ncaa-men|ncaa-women|mlb|cfb|ncaab)\/([^\/]+)\/(\d+)\/?$/;
   var P_OTHER=/^\/stream\/([^\/]+)\/([^\/]+)\/?$/;
-
   function normalize(h){ return h.replace(/^https?:\/\/(www\.)?streameast\.[a-z]+/,''); }
-
-  function pretty(slug){
-    return slug.split('-').map(function(w){
-      return w.length<=3 ? w.toUpperCase() : w.charAt(0).toUpperCase()+w.slice(1);
-    }).join(' ');
-  }
-
+  function pretty(s){ return s.split('-').map(function(w){
+    return w.length<=3 ? w.toUpperCase() : w.charAt(0).toUpperCase()+w.slice(1); }).join(' '); }
   function group(lg){
     if (lg.indexOf('ncaa')===0) return 'ncaa';
     if (['nfl','nba','nhl'].indexOf(lg)!==-1) return lg;
@@ -179,7 +193,8 @@
     grid.innerHTML='';
     if (!list.length){
       var e=document.createElement('div'); e.className='empty';
-      e.textContent = items.length ? 'nothing matches that filter' : 'no listing nodes parsed — try reload';
+      e.textContent = items.length ? 'nothing matches that filter'
+        : 'no streams indexed — use manual mount above';
       grid.appendChild(e); return;
     }
     list.forEach(function(it){
@@ -187,127 +202,143 @@
       var lg=document.createElement('div'); lg.className='lg'; lg.textContent=it.lg;
       var nm=document.createElement('div'); nm.className='nm'; nm.textContent=it.title;
       var id=document.createElement('div'); id.className='id'; id.textContent='id '+it.id;
-      b.appendChild(lg); b.appendChild(nm); b.appendChild(id);
-      b.addEventListener('click', function(){ openStream(it); });
+      b.append(lg,nm,id);
+      b.addEventListener('click', function(){ resolvePath(it.href); });
       grid.appendChild(b);
     });
   }
 
   async function loadIndex(){
     setStatus('fetching index…');
-    grid.innerHTML='<div class="empty">loading index…</div>';
+    note.hidden = true;
     try{
       var html = await proxied('https://streameast.cool/','INDEX');
+      log('  dump: '+html.slice(0,200).replace(/\s+/g,' '),'w');
       var doc = new DOMParser().parseFromString(html,'text/html');
       var seen={}, out=[];
       doc.querySelectorAll('a[href]').forEach(function(a){
         var href = normalize(a.getAttribute('href')||'');
         var m=href.match(P_LEAGUE), lg, slug, id;
         if (m){ lg=m[1]; slug=m[2]; id=m[3]; }
-        else {
-          var o=href.match(P_OTHER);
-          if (!o) return;
-          lg=o[1]; slug=o[2]; id=o[2];
-        }
+        else { var o=href.match(P_OTHER); if(!o) return; lg=o[1]; slug=o[2]; id=o[2]; }
         if (seen[href]) return; seen[href]=1;
         var txt=(a.textContent||'').replace(/\s+/g,' ').trim();
         out.push({href:href, lg:lg, grp:group(lg), id:id,
-          title: (txt.length>2 && txt.length<70) ? txt : pretty(slug)});
+          title:(txt.length>2 && txt.length<70) ? txt : pretty(slug)});
       });
-      items=out;
-      log('parsed '+items.length+' listing nodes', items.length?'s':'e');
-      setStatus(items.length+' streams indexed', items.length?'ok':'err');
+      items = out;
+      log('parsed '+items.length+' nodes from '+doc.querySelectorAll('a[href]').length+' anchors',
+          items.length?'s':'w');
+      if (!items.length){
+        setStatus('0 nodes — challenge page?', 'warn');
+        note.hidden = false;
+        log('0 nodes. If the dump shows "Just a moment" or "cf-browser-verification", Cloudflare is blocking the proxy.','w');
+      } else {
+        setStatus(items.length+' indexed','ok');
+      }
       render();
     }catch(e){
-      setStatus('index failed','err');
-      grid.innerHTML='<div class="empty">index fetch failed — proxy chain exhausted. Try reload.</div>';
+      setStatus('index blocked','err');
+      note.hidden = false;
       log('index failed: '+e.message,'e');
+      render();
     }
   }
 
   function setFrame(id){
     var src='https://gooz.aapmains.net/new-stream-embed/'+id+'?ad=111';
-    frame.src=src;
+    frame.src = src;
+    direct.href = src;
     log('IFRAME -> '+src);
     Array.prototype.forEach.call(serversEl.children, function(b){
       b.setAttribute('aria-pressed', b.dataset.id===id ? 'true':'false');
     });
   }
 
-  async function testPlaylist(id){
+  async function probe(id){
     currentM3u8='https://chatgpt.hereisman.net/playlist/'+id+'/load-playlist';
     pre.textContent='probing '+currentM3u8+'\n';
     try{
       var body = await proxied(currentM3u8,'HLS');
       var ok = body.indexOf('#EXTM3U')!==-1;
-      pre.textContent = (ok ? '[EXTM3U present — valid playlist]\n\n' : '[no #EXTM3U tag]\n\n') + body.slice(0,900);
-      log('playlist '+(ok?'valid':'malformed')+' · '+body.length+' bytes', ok?'s':'e');
+      pre.textContent = (ok?'[EXTM3U present — valid playlist]\n\n':'[no #EXTM3U]\n\n')+body.slice(0,900);
+      log('playlist '+(ok?'valid':'malformed'), ok?'s':'e');
     }catch(e){
-      pre.textContent = 'playlist probe failed: '+e.message+
-        '\n\nNeeds Referer: https://gooz.aapmains.net/ — browsers cannot set it, so a plain proxy 403s. The iframe still plays.';
-      log('playlist probe failed','e');
+      pre.textContent = 'probe failed: '+e.message+
+        '\n\nThis endpoint wants Referer: https://gooz.aapmains.net/ . Browsers cannot set it, so a plain proxy 403s. The iframe above still plays.';
+      log('probe failed','e');
     }
   }
 
-  async function openStream(it){
-    panel.hidden=false;
-    titleEl.textContent=it.title;
+  async function resolvePath(path){
+    path = normalize(path.trim());
+    titleEl.textContent = path;
     serversEl.innerHTML='';
-    pre.textContent='resolving servers…';
-    setStatus('resolving '+it.id);
-    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
-    log('OPEN '+it.href);
+    setStatus('resolving…');
+    log('RESOLVE '+path);
 
-    var ids=[];
+    var ids=[], base=path.split('/').pop();
     try{
-      var html = await proxied('https://streameast.cool'+it.href,'PAGE');
-      var found=[], re=/new-stream-embed\/(\d+)/g, m;
-      while ((m=re.exec(html))) found.push(m[1]);
-      var re2=/playlist\/(\d+)\/load-playlist/g;
-      while ((m=re2.exec(html))) found.push(m[1]);
-      found.push(it.id);
-      found.forEach(function(x){ if (ids.indexOf(x)===-1) ids.push(x); });
-      log('extracted '+ids.length+' server id(s)','s');
+      var html = await proxied('https://streameast.cool'+path,'PAGE');
+      var re=/new-stream-embed\/(\d+)/g, re2=/playlist\/(\d+)\/load-playlist/g, m;
+      while ((m=re.exec(html))) ids.push(m[1]);
+      while ((m=re2.exec(html))) ids.push(m[1]);
+      if (/^\d+$/.test(base)) ids.push(base);
+      ids = ids.filter(function(v,i){ return ids.indexOf(v)===i; });
+      log('extracted '+ids.length+' id(s)','s');
     }catch(e){
-      ids=[it.id];
-      log('page scrape failed, falling back to path id','e');
+      if (/^\d+$/.test(base)){ ids=[base]; log('falling back to path id','w'); }
+      else log('scrape failed and path has no numeric id','e');
     }
+
+    if (!ids.length){ setStatus('no ids','err'); return; }
 
     ids.forEach(function(id,i){
       var b=document.createElement('button');
-      b.className='srv';
-      b.textContent='server '+(i+1)+' · '+id;
-      b.dataset.id=id;
+      b.className='srv'; b.textContent='server '+(i+1)+' · '+id; b.dataset.id=id;
       b.setAttribute('aria-pressed','false');
-      b.addEventListener('click', function(){ setFrame(id); testPlaylist(id); });
+      b.addEventListener('click', function(){ setFrame(id); probe(id); });
       serversEl.appendChild(b);
     });
 
-    setFrame(ids[0]);
-    testPlaylist(ids[0]);
-    setStatus('playing '+it.id,'ok');
+    setFrame(ids[0]); probe(ids[0]);
+    setStatus('mounted '+ids[0],'ok');
   }
 
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click', function(){
       league=t.dataset.league;
       document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
-      t.setAttribute('aria-pressed','true');
-      render();
+      t.setAttribute('aria-pressed','true'); render();
     });
   });
 
   $('search').addEventListener('input', function(e){ query=e.target.value.toLowerCase().trim(); render(); });
   $('reload').addEventListener('click', loadIndex);
-  $('close').addEventListener('click', function(){ panel.hidden=true; frame.src='about:blank'; });
-  $('logToggle').addEventListener('click', function(){ logEl.style.display = logEl.style.display==='none' ? 'block':'none'; });
+  $('mount').addEventListener('click', function(){
+    var v=$('manualId').value.trim();
+    if (!v) return;
+    titleEl.textContent='manual id '+v;
+    serversEl.innerHTML='';
+    setFrame(v); probe(v); setStatus('mounted '+v,'ok');
+  });
+  $('manualId').addEventListener('keydown', function(e){ if(e.key==='Enter') $('mount').click(); });
+  $('resolvePath').addEventListener('click', function(){
+    var v=$('manualPath').value.trim(); if (v) resolvePath(v);
+  });
+  $('manualPath').addEventListener('keydown', function(e){ if(e.key==='Enter') $('resolvePath').click(); });
+  $('close').addEventListener('click', function(){
+    frame.src='about:blank'; serversEl.innerHTML=''; pre.textContent='waiting for playlist…';
+    titleEl.textContent='no stream selected'; currentM3u8=''; setStatus('idle');
+  });
+  $('logToggle').addEventListener('click', function(){
+    logEl.style.display = logEl.style.display==='none' ? 'block':'none';
+  });
   $('copy').addEventListener('click', async function(){
     if (!currentM3u8) return;
     try{ await navigator.clipboard.writeText(currentM3u8); log('m3u8 copied','s'); }
     catch(e){ log('clipboard blocked','e'); }
   });
-
-  loadIndex();
 })();
 </script>
 </body>
