@@ -1,133 +1,314 @@
-<title>Dumpy Links</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StreamEast endpoint test bench</title>
 <style>
-/* one column: add bar, search, list. Dumpy's navy and slate, dark only */
-:root{color-scheme:dark;--bg:#0b1020;--panel:#0f1a2e;--line:#1f2e4d;--text:#e6eef9;--mute:#8fa3bf;--slate:#94a3b8;--ink:#0a0a0f;--blue:#3aa0ff;--bad:#f87171;--sans:Inter,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--text);font:14px/1.55 var(--sans)}
-header{border-bottom:1px solid var(--line);background:var(--panel)}
-.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-header .wrap{display:flex;align-items:center;gap:10px;padding-block:15px;font-weight:700;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
-header small{margin-left:auto;font:500 12px var(--sans);color:var(--mute);text-transform:none}
-main{padding-block:28px 64px}
-form{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-input{width:100%;min-width:0;height:40px;padding:0 12px;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px}
-input::placeholder{color:var(--mute)}
-button{font:600 13px var(--sans);height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--slate);background:var(--slate);color:var(--ink);cursor:pointer}
-button:hover{filter:brightness(1.1)}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
-#msg{min-height:22px;margin:8px 2px;color:var(--bad);font-size:13px}
-ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
-li{display:flex;align-items:center;gap:8px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
-li:hover{border-color:var(--slate)}
-li a{flex:1;min-width:0;text-decoration:none;color:inherit}
-li b,li span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-li b{font-weight:600}
-li span{font-size:12px;color:var(--mute)}
-li button{height:30px;padding:0 10px;font-size:12px;flex:none}
-.empty{margin-top:12px;padding:40px 16px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
-@media(max-width:560px){form{grid-template-columns:1fr}}
+  :root{
+    --bg:#0b0c0e; --fg:#e6e7ea; --muted:#8b8f98; --card:#14161a;
+    --input:#0f1114; --border:#24272e; --border-hi:#3a3f49;
+    --primary:#22c55e; --secondary:#1b1e24; --secondary-fg:#e6e7ea;
+    --success:#22c55e; --error:#ef4444; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:13px;line-height:1.45;padding:22px}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:16px;font-weight:500;margin:0}
+  .head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .pill.ok{color:var(--success);border-color:var(--success)}
+  .pill.err{color:var(--error);border-color:var(--error)}
+  .sub{color:var(--muted);font-size:11.5px;margin:6px 0 14px;max-width:70ch}
+  .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .tab,.btn{font:inherit;font-size:11.5px;padding:4px 10px;border-radius:7px;
+    border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+  .tab[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#04140a;font-weight:500}
+  .btn{background:var(--secondary);color:var(--secondary-fg)}
+  .btn:hover,.tab:hover{border-color:var(--border-hi)}
+  .search{flex:1;min-width:140px;font:inherit;font-size:12px;padding:5px 9px;border-radius:7px;
+    border:1px solid var(--border);background:var(--input);color:var(--fg)}
+  .search:focus{outline:none;border-color:var(--border-hi)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px}
+  .card{text-align:left;font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--border);
+    background:var(--card);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:3px}
+  .card:hover{border-color:var(--primary)}
+  .card .lg{font-size:10px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+  .card .nm{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .id{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .empty{grid-column:1/-1;padding:22px;text-align:center;color:var(--muted);font-size:12px;
+    border:1px dashed var(--border);border-radius:9px}
+  .panel{border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:14px;background:var(--card)}
+  .panel[hidden]{display:none}
+  .panel-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .panel-top strong{font-size:12px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .frame{aspect-ratio:16/9;width:100%;border:1px solid var(--border);border-radius:8px;background:#000;display:block}
+  .servers{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+  .srv{font:inherit;font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);
+    background:transparent;color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+  .srv[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#04140a;font-weight:500}
+  pre{margin:8px 0 0;padding:9px;border-radius:7px;background:var(--input);color:var(--fg);
+    font-family:var(--mono);font-size:10.5px;white-space:pre-wrap;word-break:break-all;
+    max-height:140px;overflow:auto;border:1px solid var(--border)}
+  .log{border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-top:14px}
+  .log-h{display:flex;gap:8px;padding:6px 9px;background:var(--secondary);font-size:11px;
+    color:var(--muted);cursor:pointer;user-select:none}
+  .log-h span:first-child{flex:1}
+  .log-b{font-family:var(--mono);font-size:10.5px;padding:8px 9px;max-height:200px;overflow:auto}
+  .log-b div{padding:1px 0;word-break:break-all}
+  .log-b .t{color:var(--muted)}
+  .log-b .e{color:var(--error)}
+  .log-b .s{color:var(--success)}
+  details.ref{margin-top:12px;font-size:11px;color:var(--muted)}
+  details.ref summary{cursor:pointer}
+  details.ref code{font-family:var(--mono);font-size:10.5px;color:var(--fg)}
+  details.ref li{margin:4px 0;word-break:break-all}
 </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>StreamEast endpoint test bench</h1>
+    <span class="pill" id="status">idle</span>
+  </div>
+  <p class="sub">Pulls the live index from streameast.cool through a CORS proxy chain, extracts real stream IDs from each match page, and mounts the embed iframe plus the raw HLS playlist. Every request is logged.</p>
 
-<header><div class="wrap"><i class="dot"></i>Dumpy Links<small id="count"></small></div></header>
-<main class="wrap">
-  <form id="add" novalidate>
-    <input id="url" aria-label="Link" placeholder="Paste a link" autocomplete="off">
-    <input id="name" aria-label="Name" placeholder="Name (optional)" autocomplete="off" maxlength="120">
-    <button id="save" disabled>Save link</button>
-  </form>
-  <div id="msg" role="status"></div>
-  <input id="search" type="search" aria-label="Search links" placeholder="Search your links">
-  <ul id="list"></ul>
-  <div class="empty" id="empty">Loading your links…</div>
-</main>
+  <div class="bar">
+    <button class="tab" data-league="all" aria-pressed="true">All</button>
+    <button class="tab" data-league="nfl" aria-pressed="false">NFL</button>
+    <button class="tab" data-league="nba" aria-pressed="false">NBA</button>
+    <button class="tab" data-league="nhl" aria-pressed="false">NHL</button>
+    <button class="tab" data-league="ncaa" aria-pressed="false">NCAA</button>
+    <button class="tab" data-league="other" aria-pressed="false">Other</button>
+    <input class="search" id="search" placeholder="filter by team or id" autocomplete="off">
+    <button class="btn" id="reload">reload</button>
+  </div>
+
+  <div class="panel" id="panel" hidden>
+    <div class="panel-top">
+      <strong id="title">—</strong>
+      <button class="btn" id="copy">copy m3u8</button>
+      <button class="btn" id="close">close</button>
+    </div>
+    <iframe class="frame" id="frame" allowfullscreen referrerpolicy="origin" title="stream player"></iframe>
+    <div class="servers" id="servers"></div>
+    <pre id="pre">waiting for playlist…</pre>
+  </div>
+
+  <div class="grid" id="grid"><div class="empty">loading index…</div></div>
+
+  <details class="ref">
+    <summary>endpoints under test</summary>
+    <ul>
+      <li><code>GET https://streameast.cool/</code> — index, proxied</li>
+      <li><code>GET https://streameast.cool/{league}/{away}-{home}/{id}</code> — match page, proxied</li>
+      <li><code>GET https://gooz.aapmains.net/new-stream-embed/{id}?ad=111</code> — player iframe</li>
+      <li><code>GET https://chatgpt.hereisman.net/playlist/{id}/load-playlist</code> — HLS master</li>
+    </ul>
+  </details>
+
+  <div class="log">
+    <div class="log-h" id="logToggle"><span>request log</span><span id="count">0</span></div>
+    <div class="log-b" id="log"><div class="t">ready</div></div>
+  </div>
+</div>
 
 <script>
-(async () => {
-  const $ = id => document.getElementById(id);
-  const KEY = "dumpy_links";
-  let links = [], store, ready = false;
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var statusEl=$('status'), grid=$('grid'), logEl=$('log'), countEl=$('count');
+  var panel=$('panel'), frame=$('frame'), pre=$('pre'), serversEl=$('servers'), titleEl=$('title');
+  var league='all', query='', items=[], logCount=0, currentM3u8='';
 
-  const say = t => { $("msg").textContent = t; };
-  const safeUrl = v => {
-    try {
-      const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? v : "https://" + v);
-      return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : null;
-    } catch { return null; }
-  };
+  // Swap for your own worker to get Referer injection + no rate limits.
+  var PROXIES = [
+    function(u){ return 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u); },
+    function(u){ return 'https://corsproxy.io/?url=' + encodeURIComponent(u); },
+    function(u){ return 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u); }
+  ];
 
-  function render() {
-    const q = $("search").value.trim().toLowerCase();
-    const shown = links.filter(l => (l.name + " " + l.url).toLowerCase().includes(q)).sort((a, b) => b.at - a.at);
-    $("list").replaceChildren(...shown.map(row));
-    $("count").textContent = ready ? links.length + (links.length === 1 ? " link" : " links") : "";
-    $("empty").hidden = !ready || shown.length > 0;
-    if (!ready) $("empty").hidden = false;
-    else $("empty").textContent = links.length ? "No links match that search." : "No links yet. Paste one above and press Save link.";
+  function setStatus(t, cls){ statusEl.textContent=t; statusEl.className='pill'+(cls?' '+cls:''); }
+
+  function log(msg, cls){
+    var d=document.createElement('div');
+    var t=document.createElement('span'); t.className='t';
+    t.textContent=new Date().toLocaleTimeString()+'  '; d.appendChild(t);
+    var s=document.createElement('span'); if(cls) s.className=cls;
+    s.textContent=msg; d.appendChild(s);
+    logEl.insertBefore(d, logEl.firstChild);
+    countEl.textContent = ++logCount;
   }
 
-  function row(l) {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    const href = safeUrl(String(l.url));
-    if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; }
-    const b = document.createElement("b"), s = document.createElement("span");
-    b.textContent = l.name; s.textContent = l.url; a.append(b, s);
-    const button = (label, fn) => { const x = document.createElement("button"); x.type = "button"; x.textContent = label; x.onclick = () => fn(x); return x; };
-    li.append(a,
-      button("Copy", async x => {
-        try { await navigator.clipboard.writeText(l.url); x.textContent = "Copied"; }
-        catch { getSelection().selectAllChildren(s); say("Copy was blocked. The link is selected, so copy it by hand."); }
-      }),
-      button("Delete", async x => {
-        if (x.textContent !== "Sure?") { x.textContent = "Sure?"; setTimeout(() => x.textContent = "Delete", 3000); return; }
-        try { await store.remove(l.id); say(""); } catch { say("Couldn't delete that link. Try again."); }
-      }));
-    return li;
+  async function proxied(url, label){
+    for (var i=0;i<PROXIES.length;i++){
+      log((label||'GET')+' via proxy '+(i+1)+' -> '+url);
+      try{
+        var r = await fetch(PROXIES[i](url), {cache:'no-store'});
+        if (r.ok){ log('  -> '+r.status+' ok','s'); return await r.text(); }
+        log('  -> '+r.status+' reject','e');
+      }catch(e){ log('  -> proxy '+(i+1)+' failed: '+e.message,'e'); }
+    }
+    throw new Error('all proxies failed');
   }
 
-  function localStore() {
-    try { links = JSON.parse(localStorage.getItem(KEY)) || []; } catch { links = []; }
-    const write = next => { localStorage.setItem(KEY, JSON.stringify(next)); links = next; render(); };
-    ready = true;
-    return {
-      add: async l => write([...links, { id: String(l.at), ...l }]),
-      remove: async id => write(links.filter(l => l.id !== id))
-    };
+  var P_LEAGUE=/^\/(nfl|nba|nhl|ncaa-men|ncaa-women|mlb|cfb|ncaab)\/([^\/]+)\/(\d+)\/?$/;
+  var P_OTHER=/^\/stream\/([^\/]+)\/([^\/]+)\/?$/;
+
+  function normalize(h){ return h.replace(/^https?:\/\/(www\.)?streameast\.[a-z]+/,''); }
+
+  function pretty(slug){
+    return slug.split('-').map(function(w){
+      return w.length<=3 ? w.toUpperCase() : w.charAt(0).toUpperCase()+w.slice(1);
+    }).join(' ');
   }
 
-  const db = await window.claude?.use("db");
-  const user = await window.claude?.use("user");
-  const uid = db && user ? await user.id() : null;
-
-  if (uid) {
-    const col = db.collection("data/users/" + uid);
-    store = { add: l => col.doc(String(l.at)).set(l), remove: id => col.doc(id).delete() };
-    col.onSnapshot(
-      snap => { links = snap.docs.map(d => ({ id: d.id, ...d.data() })); ready = true; $("save").disabled = false; render(); },
-      () => say("Couldn't load your links. Reload the page to try again."));
-  } else {
-    store = localStore();
-    $("save").disabled = false;
-    if (window.claude) say("Links are being saved in this browser only.");
+  function group(lg){
+    if (lg.indexOf('ncaa')===0) return 'ncaa';
+    if (['nfl','nba','nhl'].indexOf(lg)!==-1) return lg;
+    return 'other';
   }
-  render();
 
-  $("search").oninput = render;
-  $("add").onsubmit = async e => {
-    e.preventDefault();
-    if ($("save").disabled) return;
-    const url = safeUrl($("url").value.trim());
-    if (!url) return say("That doesn't look like a link. Try something like example.com.");
-    $("save").disabled = true;
-    try {
-      await store.add({ url, name: $("name").value.trim() || new URL(url).hostname.replace(/^www\./, ""), at: Date.now() });
-      $("url").value = $("name").value = ""; say("");
-    } catch { say("Couldn't save that link. Try again."); }
-    $("save").disabled = false;
-  };
+  function render(){
+    var list = items.filter(function(it){
+      if (league!=='all' && it.grp!==league) return false;
+      if (!query) return true;
+      return (it.title+' '+it.id+' '+it.href).toLowerCase().indexOf(query)!==-1;
+    });
+    grid.innerHTML='';
+    if (!list.length){
+      var e=document.createElement('div'); e.className='empty';
+      e.textContent = items.length ? 'nothing matches that filter' : 'no listing nodes parsed — try reload';
+      grid.appendChild(e); return;
+    }
+    list.forEach(function(it){
+      var b=document.createElement('button'); b.className='card';
+      var lg=document.createElement('div'); lg.className='lg'; lg.textContent=it.lg;
+      var nm=document.createElement('div'); nm.className='nm'; nm.textContent=it.title;
+      var id=document.createElement('div'); id.className='id'; id.textContent='id '+it.id;
+      b.appendChild(lg); b.appendChild(nm); b.appendChild(id);
+      b.addEventListener('click', function(){ openStream(it); });
+      grid.appendChild(b);
+    });
+  }
+
+  async function loadIndex(){
+    setStatus('fetching index…');
+    grid.innerHTML='<div class="empty">loading index…</div>';
+    try{
+      var html = await proxied('https://streameast.cool/','INDEX');
+      var doc = new DOMParser().parseFromString(html,'text/html');
+      var seen={}, out=[];
+      doc.querySelectorAll('a[href]').forEach(function(a){
+        var href = normalize(a.getAttribute('href')||'');
+        var m=href.match(P_LEAGUE), lg, slug, id;
+        if (m){ lg=m[1]; slug=m[2]; id=m[3]; }
+        else {
+          var o=href.match(P_OTHER);
+          if (!o) return;
+          lg=o[1]; slug=o[2]; id=o[2];
+        }
+        if (seen[href]) return; seen[href]=1;
+        var txt=(a.textContent||'').replace(/\s+/g,' ').trim();
+        out.push({href:href, lg:lg, grp:group(lg), id:id,
+          title: (txt.length>2 && txt.length<70) ? txt : pretty(slug)});
+      });
+      items=out;
+      log('parsed '+items.length+' listing nodes', items.length?'s':'e');
+      setStatus(items.length+' streams indexed', items.length?'ok':'err');
+      render();
+    }catch(e){
+      setStatus('index failed','err');
+      grid.innerHTML='<div class="empty">index fetch failed — proxy chain exhausted. Try reload.</div>';
+      log('index failed: '+e.message,'e');
+    }
+  }
+
+  function setFrame(id){
+    var src='https://gooz.aapmains.net/new-stream-embed/'+id+'?ad=111';
+    frame.src=src;
+    log('IFRAME -> '+src);
+    Array.prototype.forEach.call(serversEl.children, function(b){
+      b.setAttribute('aria-pressed', b.dataset.id===id ? 'true':'false');
+    });
+  }
+
+  async function testPlaylist(id){
+    currentM3u8='https://chatgpt.hereisman.net/playlist/'+id+'/load-playlist';
+    pre.textContent='probing '+currentM3u8+'\n';
+    try{
+      var body = await proxied(currentM3u8,'HLS');
+      var ok = body.indexOf('#EXTM3U')!==-1;
+      pre.textContent = (ok ? '[EXTM3U present — valid playlist]\n\n' : '[no #EXTM3U tag]\n\n') + body.slice(0,900);
+      log('playlist '+(ok?'valid':'malformed')+' · '+body.length+' bytes', ok?'s':'e');
+    }catch(e){
+      pre.textContent = 'playlist probe failed: '+e.message+
+        '\n\nNeeds Referer: https://gooz.aapmains.net/ — browsers cannot set it, so a plain proxy 403s. The iframe still plays.';
+      log('playlist probe failed','e');
+    }
+  }
+
+  async function openStream(it){
+    panel.hidden=false;
+    titleEl.textContent=it.title;
+    serversEl.innerHTML='';
+    pre.textContent='resolving servers…';
+    setStatus('resolving '+it.id);
+    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+    log('OPEN '+it.href);
+
+    var ids=[];
+    try{
+      var html = await proxied('https://streameast.cool'+it.href,'PAGE');
+      var found=[], re=/new-stream-embed\/(\d+)/g, m;
+      while ((m=re.exec(html))) found.push(m[1]);
+      var re2=/playlist\/(\d+)\/load-playlist/g;
+      while ((m=re2.exec(html))) found.push(m[1]);
+      found.push(it.id);
+      found.forEach(function(x){ if (ids.indexOf(x)===-1) ids.push(x); });
+      log('extracted '+ids.length+' server id(s)','s');
+    }catch(e){
+      ids=[it.id];
+      log('page scrape failed, falling back to path id','e');
+    }
+
+    ids.forEach(function(id,i){
+      var b=document.createElement('button');
+      b.className='srv';
+      b.textContent='server '+(i+1)+' · '+id;
+      b.dataset.id=id;
+      b.setAttribute('aria-pressed','false');
+      b.addEventListener('click', function(){ setFrame(id); testPlaylist(id); });
+      serversEl.appendChild(b);
+    });
+
+    setFrame(ids[0]);
+    testPlaylist(ids[0]);
+    setStatus('playing '+it.id,'ok');
+  }
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      league=t.dataset.league;
+      document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-pressed','false'); });
+      t.setAttribute('aria-pressed','true');
+      render();
+    });
+  });
+
+  $('search').addEventListener('input', function(e){ query=e.target.value.toLowerCase().trim(); render(); });
+  $('reload').addEventListener('click', loadIndex);
+  $('close').addEventListener('click', function(){ panel.hidden=true; frame.src='about:blank'; });
+  $('logToggle').addEventListener('click', function(){ logEl.style.display = logEl.style.display==='none' ? 'block':'none'; });
+  $('copy').addEventListener('click', async function(){
+    if (!currentM3u8) return;
+    try{ await navigator.clipboard.writeText(currentM3u8); log('m3u8 copied','s'); }
+    catch(e){ log('clipboard blocked','e'); }
+  });
+
+  loadIndex();
 })();
 </script>
+</body>
+</html>
