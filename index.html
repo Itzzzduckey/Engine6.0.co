@@ -3,268 +3,323 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live sports</title>
+<title>Freestream Hub</title>
 <style>
-  :root{--bg:#0a0b0d;--fg:#e8e9ec;--muted:#8a8e97;--card:#131519;--input:#0e1013;
-    --border:#23262c;--hi:#3b4049;--accent:#22c55e;--err:#ef4444;--warn:#f59e0b;
-    --mono:ui-monospace,Menlo,monospace}
+  :root{
+    --bg:#0a0a10; --card:#14141d; --border:#26263a; --border-hi:#3d3d5c;
+    --fg:#ececf5; --muted:#8b8ba3; --accent:#a855f7;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);
-    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px;padding:18px}
-  .wrap{max-width:1080px;margin:0 auto}
-  header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  h1{font-size:15px;font-weight:500;margin:0;letter-spacing:-.01em}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
-  .dot.on{background:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
-  .dot.bad{background:var(--err)}
-  .meta{font-size:11px;color:var(--muted)}
-  .spacer{flex:1}
-  button{font:inherit;font-size:11.5px;padding:5px 11px;border-radius:7px;
-    border:1px solid var(--border);background:var(--card);color:var(--fg);cursor:pointer}
-  button:hover{border-color:var(--hi)}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#04140a;font-weight:500}
-  input{font:inherit;font-size:12px;padding:5px 9px;border-radius:7px;
-    border:1px solid var(--border);background:var(--input);color:var(--fg)}
-  input:focus{outline:none;border-color:var(--hi)}
-  .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-  .row input{flex:1;min-width:130px}
-  .cats{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
-  .cat{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--border);
-    background:transparent;color:var(--muted);cursor:pointer}
-  .cat[aria-pressed="true"]{background:var(--fg);border-color:var(--fg);color:var(--bg);font-weight:500}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:6px}
-  .ev{text-align:left;font:inherit;padding:8px 9px;border-radius:8px;border:1px solid var(--border);
-    background:var(--card);color:var(--fg);cursor:pointer;display:flex;flex-direction:column;gap:2px}
-  .ev:hover{border-color:var(--accent)}
-  .ev .c{font-size:9.5px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
-  .ev .t{font-size:12px;font-weight:500;line-height:1.3;display:-webkit-box;
-    -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .ev .m{font-size:10px;color:var(--muted)}
-  .msg{grid-column:1/-1;padding:22px;text-align:center;color:var(--muted);font-size:12px;
-    border:1px dashed var(--border);border-radius:8px}
-  .panel{border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:10px;background:var(--card)}
-  .panel[hidden]{display:none}
-  .pt{display:flex;gap:6px;align-items:center;margin-bottom:7px}
-  .pt strong{font-size:12px;font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .stage{aspect-ratio:16/9;width:100%;border-radius:7px;background:#000;overflow:hidden;border:1px solid var(--border)}
-  .stage iframe{width:100%;height:100%;border:0;display:block}
-  .srv{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
-  .srv button{font-size:10.5px;padding:3px 8px;border-radius:6px;background:transparent;color:var(--muted)}
-  .srv button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#04140a;font-weight:500}
-  pre{margin:6px 0 0;padding:7px;border-radius:6px;background:var(--input);font-family:var(--mono);
-    font-size:10px;white-space:pre-wrap;word-break:break-all;max-height:90px;overflow:auto;
-    border:1px solid var(--border);color:var(--muted)}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .hub{max-width:1100px;margin:0 auto;padding:18px}
+  .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .ttl{font-size:16px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .ttl span{color:var(--accent)}
+  .grow{flex:1}
+  input.search{background:#101018;color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;width:210px;outline:none}
+  input.search:focus{border-color:var(--border-hi)}
+  .btn{background:#1d1d2b;color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+  .btn:hover{border-color:var(--border-hi)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+  .rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+  .pill{display:flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--border);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:var(--fg);opacity:.65}
+  .pill.on{opacity:1;border-color:currentColor}
+  .dot{width:7px;height:7px;border-radius:50%;background:#6b7280;flex:none}
+  .dot.ok{background:#22c55e}.dot.err{background:#ef4444}.dot.load{background:#f59e0b;animation:p 1s infinite}
+  @keyframes p{50%{opacity:.25}}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+  .ch{border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--card);position:relative;transition:.12s}
+  .ch:hover{border-color:var(--border-hi);transform:translateY(-1px)}
+  .ch .top{height:60px;display:flex;align-items:center;justify-content:center;padding:6px;background:#0b0b12}
+  .ch img{max-height:46px;max-width:100%;object-fit:contain}
+  .ch .ph{font-size:17px;font-weight:800;color:#fff}
+  .ch .meta{padding:6px 7px 8px}
+  .ch .nm{font-size:11.5px;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .ch .np{font-size:10px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ch .num{position:absolute;top:5px;left:6px;font-size:9px;font-weight:800;background:#0009;color:#fff;padding:1px 4px;border-radius:4px}
+  .portal{border-radius:12px;padding:13px;color:#fff;cursor:pointer;border:1px solid #ffffff1a;position:relative;overflow:hidden}
+  .portal h4{margin:0;font-size:13px;font-weight:800}
+  .portal p{margin:3px 0 0;font-size:10.5px;opacity:.82}
+  .portal .arw{position:absolute;right:10px;bottom:8px;font-size:14px;opacity:.7}
+  .portals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+  .sec{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 7px;display:flex;align-items:center;gap:7px}
+  .note{font-size:11px;color:var(--muted);line-height:1.5;margin:14px 0;padding:9px 11px;border-left:2px solid var(--border);background:#101018;border-radius:0 6px 6px 0}
+  .empty{font-size:12px;color:var(--muted);padding:18px;text-align:center;border:1px dashed var(--border);border-radius:10px}
+  .stage{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#000;margin-bottom:12px}
+  .stage video{width:100%;height:380px;background:#000;display:block}
+  .stage iframe{width:100%;height:520px;border:0;display:block;background:#fff}
+  .stage .hdr{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--card);border-bottom:1px solid var(--border);font-size:12px;font-weight:700}
+  .badge{font-size:9px;font-weight:800;letter-spacing:.08em;padding:2px 6px;border-radius:4px;background:#22c55e22;color:#22c55e;border:1px solid #22c55e55}
+  .badge.warn{background:#f59e0b22;color:#f59e0b;border-color:#f59e0b55}
+  .msg{font-size:11.5px;color:var(--muted);padding:9px 11px;background:#101018}
+  .skel{height:98px;border-radius:10px;background:#15151f;animation:p 1.2s infinite}
+  a{color:var(--accent)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <span class="dot" id="dot"></span>
-    <h1>Live sports</h1>
-    <span class="meta" id="meta">connecting…</span>
-    <span class="spacer"></span>
-    <button id="refresh">refresh</button>
-  </header>
-
-  <div class="row">
-    <input id="search" placeholder="filter events or channels" autocomplete="off">
-    <input id="chan" placeholder="or channel id" style="max-width:130px" autocomplete="off">
-    <button class="primary" id="go">watch id</button>
+<div class="hub">
+  <div class="bar">
+    <div class="ttl">Free<span>stream</span> Hub</div>
+    <div class="grow"></div>
+    <input class="search" id="q" placeholder="Search channels…">
+    <button class="btn" id="reload">Refresh</button>
   </div>
 
-  <div class="cats" id="cats"></div>
+  <div class="rail" id="rail"></div>
+  <div id="stage"></div>
+  <div class="portals" id="portals"></div>
+  <div id="out"></div>
 
-  <div class="panel" hidden id="panel">
-    <div class="pt">
-      <strong id="ptitle">—</strong>
-      <button id="copy">copy</button>
-      <a id="ext" href="#" target="_blank" rel="noopener"><button>pop out</button></a>
-      <button id="close">close</button>
-    </div>
-    <div class="stage" id="stage"></div>
-    <div class="srv" id="srv"></div>
-    <pre id="src">—</pre>
+  <div class="note">
+    Pluto TV and Xumo Play are wired to their live channel APIs — Pluto plays inline, Xumo opens its channel page.
+    Tubi, Roku Channel, Plex and Sling Freestream have no open channel API, so they open in a frame with a one-click pop-out.
+    Serve this over http(s), not file://, or the API calls fail on CORS.
   </div>
-
-  <div class="grid" id="grid"><div class="msg">connecting…</div></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 <script>
-(function(){
-  var $=function(i){return document.getElementById(i)};
-  var dot=$('dot'),meta=$('meta'),grid=$('grid'),panel=$('panel'),stage=$('stage'),
-      srv=$('srv'),srcEl=$('src'),ptitle=$('ptitle'),ext=$('ext');
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  var DOMAINS=[
-    'https://daddylive.app','https://dlhd.st','https://thedaddy.li',
-    'https://dlstreams.st','https://daddylive.li'
-  ];
-  var PROXIES=[
-    function(u){return 'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)},
-    function(u){return 'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},
-    function(u){return 'https://api.cors.lol/?url='+encodeURIComponent(u)},
-    function(u){return 'https://corsproxy.io/?url='+encodeURIComponent(u)}
-  ];
+const SVC = {
+  pluto:  { name:'Pluto TV',        color:'#4b2f8f', url:'https://pluto.tv/' },
+  roku:   { name:'The Roku Channel',color:'#5b2d8e', url:'https://therokuchannel.roku.com/' },
+  tubi:   { name:'Tubi',            color:'#8a3a1e', url:'https://tubitv.com/live' },
+  plex:   { name:'Plex',            color:'#7a6a10', url:'https://watch.plex.tv/live-tv' },
+  sling:  { name:'Sling Freestream',color:'#1c4a6e', url:'https://www.sling.com/freestream' },
+  xumo:   { name:'Xumo Play',       color:'#1c5c48', url:'https://play.xumo.com/live-guide' }
+};
+const ORDER = ['pluto','roku','tubi','plex','sling','xumo'];
+const state = { tab:'all', q:'', data:{ pluto:[], xumo:[], tubi:[] }, status:{}, boot:null };
 
-  var live=null,events=[],cat='all',q='',timer=null;
+/* ---------- Pluto TV ---------- */
+function cid(){
+  let v = localStorage.getItem('fs_clientid');
+  if(!v){ v = (crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now()); localStorage.setItem('fs_clientid', v); }
+  return v;
+}
+async function plutoBoot(){
+  if(state.boot) return state.boot;
+  const p = new URLSearchParams({ appName:'web', appVersion:'9.1.0', deviceType:'web', deviceModel:'web',
+    deviceMake:'chrome', clientID: cid(), clientModelNumber:'1.0.0', serverSideAds:'false' });
+  const r = await fetch('https://boot.pluto.tv/v4/start?' + p);
+  if(!r.ok) throw new Error('boot ' + r.status);
+  const j = await r.json();
+  if(!j.sessionToken) throw new Error('no session token');
+  state.boot = j;
+  return j;
+}
+async function loadPluto(){
+  const boot = await plutoBoot();
+  const r = await fetch('https://api.pluto.tv/v2/channels?start=0&stop=1000', {
+    headers:{ Authorization:'Bearer ' + boot.sessionToken }
+  });
+  if(!r.ok) throw new Error('channels ' + r.status);
+  const j = await r.json();
+  const arr = Array.isArray(j) ? j : (j.data || []);
+  return arr.filter(c => c && c._id).map(c => ({
+    svc:'pluto', id:c._id, name:c.name || c.slug || 'Channel', num:c.number,
+    logo:(c.logo && c.logo.startsWith('http')) ? c.logo : 'https://images.pluto.tv/channels/' + c._id + '/colorLogoPNG.png',
+    now:c.timelines?.[0]?.title || c.summary || '', slug:c.slug, cat:c.category || 'Live'
+  }));
+}
+function plutoStream(boot, id){
+  const host = (boot.servers?.stitcher || 'https://stitcher.pluto.tv').replace(/\/+$/,'');
+  const p = new URLSearchParams(typeof boot.stitcherParams === 'string' ? boot.stitcherParams : (boot.stitcherParams || {}));
+  p.set('jwt', boot.sessionToken);
+  p.set('masterJWTPassthrough','true');
+  p.set('includeExtendedEvents','true');
+  p.set('clientID', cid());
+  return host + '/v2/stitch/hls/channel/' + encodeURIComponent(id) + '/master.m3u8?' + p.toString();
+}
 
-  function state(cls,txt){dot.className='dot'+(cls?' '+cls:'');meta.textContent=txt}
+/* ---------- Xumo Play ---------- */
+async function loadXumo(){
+  const r = await fetch('https://valencia-app-mds.xumo.com/v2/proxy/channels/list/10006.json?geoId=us',
+    { headers:{ Accept:'application/json' } });
+  if(!r.ok) throw new Error('channels ' + r.status);
+  const j = await r.json();
+  const items = j?.channel?.item || j?.items || [];
+  return items.filter(i => i?.guid?.value && i?.title).map(i => {
+    const id = i.guid.value;
+    let logo = i.images?.logo || i.logo || '';
+    if(logo.startsWith('//')) logo = 'https:' + logo;
+    else if(logo.startsWith('/')) logo = 'https://image.xumo.com' + logo;
+    if(!logo) logo = 'https://image.xumo.com/v1/channels/channel/' + id + '/168x168.png?type=color_onBlack';
+    return { svc:'xumo', id, name:i.title, num:i.number, logo, now:'',
+      cat:(Array.isArray(i.genre) ? i.genre[0]?.value : i.genre) || 'Live' };
+  });
+}
 
-  function fetchT(url,ms){
-    var c=new AbortController(),id=setTimeout(function(){c.abort()},ms);
-    return fetch(url,{cache:'no-store',signal:c.signal}).finally(function(){clearTimeout(id)});
-  }
-
-  async function grab(url){
-    for(var i=0;i<PROXIES.length;i++){
-      try{
-        var r=await fetchT(PROXIES[i](url),8000);
-        if(r.ok){ var b=await r.text(); if(b.length>50) return b; }
-      }catch(e){}
+/* ---------- Tubi (homescreen attempt) ---------- */
+async function loadTubi(){
+  const r = await fetch('https://uapi.adrise.tv/matrix/homescreen?app_id=tubitv&platform=web&limit=60');
+  if(!r.ok) throw new Error('homescreen ' + r.status);
+  const j = await r.json();
+  const rows = j?.rows || j?.containers || [];
+  const out = [];
+  rows.forEach(row => (row?.children || row?.items || []).forEach(c => {
+    if(c?.type === 'live' || c?.live || c?.channel_id){
+      out.push({ svc:'tubi', id:c.id || c.channel_id, name:c.title || 'Channel',
+        logo:c.thumbnail || c.poster || '', now:c.description || '', num:null, cat:'Live' });
     }
-    throw new Error('blocked');
-  }
+  }));
+  return out.slice(0, 200);
+}
 
-  function walk(o,fn,d){
-    d=d||0; if(d>10||!o||typeof o!=='object') return;
-    if(Array.isArray(o)){o.forEach(function(x){walk(x,fn,d+1)});return}
-    fn(o);
-    for(var k in o){ if(o[k]&&typeof o[k]==='object') walk(o[k],fn,d+1); }
-  }
+/* ---------- render ---------- */
+function rail(){
+  const mk = (k, label) => {
+    const st = state.status[k];
+    const col = state.tab === k ? 'color:' + (SVC[k]?.color || '#a855f7') : '';
+    return `<button class="pill ${state.tab === k ? 'on' : ''}" data-tab="${k}" style="${col}">
+      <span class="dot ${st === 'ok' ? 'ok' : st === 'err' ? 'err' : st === 'load' ? 'load' : ''}"></span>${esc(label)}</button>`;
+  };
+  $('#rail').innerHTML = mk('all','All') + ORDER.map(k => mk(k, SVC[k].name)).join('');
+}
 
-  function parse(json){
-    var out=[],seen={};
-    walk(json,function(o){
-      var title=o.title||o.event||o.name;
-      if(!title||typeof title!=='string') return;
-      var chans=o.channels||o.channel_list;
-      if(Array.isArray(chans)&&chans.length){
-        chans.forEach(function(c){
-          var id=c.channel_id||c.id; if(!id||seen[id]) return; seen[id]=1;
-          out.push({id:String(id),title:title,
-            cat:(o.category||o.sport||c.channel_name||'live').toString(),
-            time:o.time||o.start_time||''});
-        });
-        return;
-      }
-      var one=o.channel_id||o.channel;
-      if(one&&!seen[one]){seen[one]=1;
-        out.push({id:String(one),title:title,cat:(o.category||o.sport||'live').toString(),time:o.time||''});}
-    });
-    return out;
-  }
+function portals(){
+  const desc = { roku:'Movies and live TV', tubi:'Free movies and shows', plex:'Free streaming and live TV',
+    sling:'Free live channels', xumo:'Free live TV', pluto:'Free live TV' };
+  $('#portals').innerHTML = ORDER.map(k => {
+    const s = SVC[k];
+    return `<div class="portal" data-portal="${k}" style="background:linear-gradient(135deg,${s.color},${s.color}99)">
+      <h4>${esc(s.name)}</h4><p>${esc(desc[k])}</p><span class="arw">↗</span></div>`;
+  }).join('');
+}
 
-  async function connect(){
-    state('','connecting…');
-    grid.innerHTML='<div class="msg">connecting…</div>';
-    for(var i=0;i<DOMAINS.length;i++){
-      var d=DOMAINS[i];
-      state('','trying '+d.replace('https://',''));
-      try{
-        var body=await grab(d+'/api/events');
-        var json=JSON.parse(body);
-        var list=parse(json);
-        if(!list.length) throw new Error('no events parsed');
-        live=d; events=list;
-        state('on',list.length+' live · '+d.replace('https://',''));
-        buildCats(); render();
-        clearInterval(timer); timer=setInterval(connect,90000);
-        return;
-      }catch(e){}
+function card(c){
+  const initial = esc((c.name || '?')[0].toUpperCase());
+  const img = c.logo
+    ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:${JSON.stringify((c.name || '?')[0].toUpperCase())}}))">`
+    : `<div class="ph">${initial}</div>`;
+  return `<div class="ch" data-play="${c.svc}|${esc(c.id)}">
+    ${c.num ? `<span class="num">${esc(c.num)}</span>` : ''}
+    <div class="top">${img}</div>
+    <div class="meta"><div class="nm">${esc(c.name)}</div>${c.now ? `<div class="np">${esc(c.now)}</div>` : ''}</div></div>`;
+}
+
+function draw(){
+  rail();
+  const q = state.q.toLowerCase();
+  const tabs = state.tab === 'all' ? ['pluto','xumo','tubi'] : [state.tab];
+  let html = '';
+  for(const k of tabs){
+    const list = (state.data[k] || []).filter(c =>
+      !q || c.name.toLowerCase().includes(q) || (c.now || '').toLowerCase().includes(q));
+    const st = state.status[k];
+    if(k === 'roku' || k === 'plex' || k === 'sling'){
+      html += `<div class="sec">${esc(SVC[k].name)}</div>`;
+      html += `<div class="empty">No public channel API — <a href="${SVC[k].url}" target="_blank" rel="noopener">open ${esc(SVC[k].name)} in a new tab</a>.</div>`;
+      continue;
     }
-    state('bad','all domains blocked');
-    grid.innerHTML='<div class="msg">every domain failed through every proxy.<br>Enter a channel id above — the player still works.</div>';
+    html += `<div class="sec"><span class="dot ${st === 'ok' ? 'ok' : st === 'err' ? 'err' : 'load'}"></span>${esc(SVC[k].name)}${list.length ? ' · ' + list.length : ''}</div>`;
+    if(st === 'err') html += `<div class="empty">API blocked or offline here — use the pop-out link.</div>`;
+    else if(!list.length) html += (st === 'ok' ? `<div class="empty">Nothing matches.</div>`
+      : `<div class="grid">${'<div class="skel"></div>'.repeat(4)}</div>`);
+    else html += `<div class="grid">${list.slice(0,300).map(card).join('')}</div>`;
+  }
+  $('#out').innerHTML = html;
+}
+
+/* ---------- playback ---------- */
+function stage(title, badge, badgeWarn, inner, url){
+  $('#stage').innerHTML = `<div class="stage">
+    <div class="hdr"><span>${esc(title)}</span><span class="badge ${badgeWarn ? 'warn' : ''}">${esc(badge)}</span>
+      <span style="flex:1"></span>
+      <a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Open ↗</a>
+      <button class="btn" id="close">✕</button></div>${inner}</div>`;
+  $('#close').onclick = () => { $('#stage').innerHTML = ''; };
+  $('#stage').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function playFrame(k){
+  const s = SVC[k];
+  stage(s.name, 'embed', true,
+    `<iframe src="${esc(s.url)}" referrerpolicy="no-referrer" allow="autoplay; fullscreen"></iframe>
+     <div class="msg">Blank frame? These sites usually send X-Frame-Options — use <strong>Open ↗</strong>.</div>`, s.url);
+}
+
+async function playChannel(svc, id){
+  const c = (state.data[svc] || []).find(x => String(x.id) === String(id));
+  const name = c ? c.name : id;
+
+  if(svc === 'xumo'){
+    const url = 'https://play.xumo.com/live-guide/' + encodeURIComponent(id);
+    stage(name, 'Xumo', true,
+      `<iframe src="${esc(url)}" referrerpolicy="no-referrer" allow="autoplay; fullscreen"></iframe>
+       <div class="msg">Xumo needs a signed stream URL, so this is the channel page in a frame. Pop it out if it refuses.</div>`, url);
+    return;
+  }
+  if(svc === 'tubi'){
+    const url = 'https://tubitv.com/live';
+    stage(name, 'Tubi', true,
+      `<iframe src="${esc(url)}" referrerpolicy="no-referrer" allow="autoplay; fullscreen"></iframe>
+       <div class="msg">Tubi's live player sits inside the page; pop it out if the frame is blocked.</div>`, url);
+    return;
   }
 
-  function buildCats(){
-    var counts={};
-    events.forEach(function(e){counts[e.cat]=(counts[e.cat]||0)+1});
-    var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]}).slice(0,12);
-    $('cats').innerHTML='';
-    var all=document.createElement('button'); all.className='cat'; all.textContent='all';
-    all.setAttribute('aria-pressed','true');
-    all.addEventListener('click',function(){cat='all';mark(all);render()});
-    $('cats').appendChild(all);
-    keys.forEach(function(k){
-      var b=document.createElement('button'); b.className='cat';
-      b.textContent=k+' '+counts[k]; b.setAttribute('aria-pressed','false');
-      b.addEventListener('click',function(){cat=k;mark(b);render()});
-      $('cats').appendChild(b);
-    });
-    function mark(el){Array.prototype.forEach.call($('cats').children,function(x){
-      x.setAttribute('aria-pressed',x===el?'true':'false')})}
-  }
-
-  function render(){
-    var list=events.filter(function(e){
-      if(cat!=='all'&&e.cat!==cat) return false;
-      if(!q) return true;
-      return (e.title+' '+e.id+' '+e.cat).toLowerCase().indexOf(q)!==-1;
-    });
-    grid.innerHTML='';
-    if(!list.length){
-      var m=document.createElement('div'); m.className='msg';
-      m.textContent=events.length?'nothing matches':'no events'; grid.appendChild(m); return;
-    }
-    list.slice(0,400).forEach(function(e){
-      var b=document.createElement('button'); b.className='ev';
-      var c=document.createElement('div'); c.className='c'; c.textContent=e.cat;
-      var t=document.createElement('div'); t.className='t'; t.textContent=e.title;
-      var m=document.createElement('div'); m.className='m';
-      m.textContent=(e.time?e.time+' · ':'')+'ch '+e.id;
-      b.append(c,t,m);
-      b.addEventListener('click',function(){watch(e.id,e.title)});
-      grid.appendChild(b);
-    });
-  }
-
-  function watch(id,title){
-    if(!live) return;
-    panel.hidden=false;
-    ptitle.textContent=title||('channel '+id);
-    srv.innerHTML='';
-    ['stream','cast','watch'].forEach(function(kind,i){
-      var b=document.createElement('button');
-      b.textContent=kind; b.setAttribute('aria-pressed',i===0?'true':'false');
-      b.addEventListener('click',function(){
-        Array.prototype.forEach.call(srv.children,function(x){x.setAttribute('aria-pressed','false')});
-        b.setAttribute('aria-pressed','true'); mount(kind,id);
+  stage(name, 'live HLS', false, `<video id="v" controls autoplay playsinline></video>
+    <div class="msg" id="pmsg">Starting stream…</div>`, 'https://pluto.tv/live-tv/' + encodeURIComponent(c?.slug || ''));
+  const v = $('#v'), msg = $('#pmsg');
+  try{
+    const boot = await plutoBoot();
+    const src = plutoStream(boot, id);
+    if(v.canPlayType('application/vnd.apple.mpegurl')){
+      v.src = src; v.play().catch(()=>{}); msg.textContent = 'Native HLS playback.';
+    } else if(window.Hls && Hls.isSupported()){
+      const hls = new Hls({ maxBufferLength:20 });
+      hls.loadSource(src); hls.attachMedia(v);
+      hls.on(Hls.Events.ERROR, (_, d) => {
+        if(d.fatal) msg.textContent = 'Stream error: ' + d.details + ' — try Open ↗.';
       });
-      srv.appendChild(b);
-    });
-    mount('stream',id);
-    panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+      msg.textContent = 'Loading manifest via hls.js…';
+    } else {
+      msg.textContent = 'No HLS support in this browser — use Open ↗.';
+    }
+  } catch(e){
+    msg.textContent = 'Could not build the stream URL: ' + e.message;
   }
+}
 
-  function mount(kind,id){
-    var url;
-    if(kind==='stream') url=live+'/stream/stream-'+id+'.php';
-    else if(kind==='cast') url=live+'/cast/cast.php?id='+id;
-    else url=live+'/watch.php?id='+id;
-    stage.innerHTML='';
-    var f=document.createElement('iframe');
-    f.src=url; f.allowFullscreen=true; f.referrerPolicy='origin';
-    stage.appendChild(f);
-    srcEl.textContent=url;
-    ext.href=url;
+/* ---------- boot ---------- */
+async function run(k, fn){
+  state.status[k] = 'load'; draw();
+  try{
+    const d = await fn();
+    state.data[k] = d || [];
+    state.status[k] = 'ok';
+    localStorage.setItem('fs_cache_' + k, JSON.stringify(state.data[k]));
+  } catch(e){
+    state.status[k] = 'err';
   }
+  draw();
+}
 
-  $('search').addEventListener('input',function(e){q=e.target.value.toLowerCase().trim();render()});
-  $('refresh').addEventListener('click',connect);
-  $('go').addEventListener('click',function(){
-    var v=$('chan').value.trim(); if(!v) return;
-    if(!live){live=DOMAINS[0]; state('bad','using '+live)}
-    watch(v,'channel '+v);
+function boot(){
+  rail(); portals();
+  ['pluto','xumo'].forEach(k => {
+    const cached = localStorage.getItem('fs_cache_' + k);
+    if(cached){ try{ state.data[k] = JSON.parse(cached); }catch{} }
   });
-  $('chan').addEventListener('keydown',function(e){if(e.key==='Enter')$('go').click()});
-  $('close').addEventListener('click',function(){panel.hidden=true;stage.innerHTML=''});
-  $('copy').addEventListener('click',async function(){
-    if(!srcEl.textContent) return;
-    try{await navigator.clipboard.writeText(srcEl.textContent);}catch(e){}
-  });
+  draw();
+  run('pluto', loadPluto);
+  run('xumo', loadXumo);
+  run('tubi', loadTubi);
+}
 
-  connect();
-})();
+$('#q').oninput = e => { state.q = e.target.value; draw(); };
+$('#reload').onclick = boot;
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]');
+  if(tab){ state.tab = tab.dataset.tab; draw(); return; }
+  const p = e.target.closest('[data-portal]');
+  if(p){ playFrame(p.dataset.portal); return; }
+  const ch = e.target.closest('[data-play]');
+  if(ch){ const [s, id] = ch.dataset.play.split('|'); playChannel(s, id); }
+});
+boot();
 </script>
 </body>
 </html>
